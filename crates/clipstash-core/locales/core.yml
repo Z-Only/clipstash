@@ -1,0 +1,17 @@
+_version: 2
+
+error.io:
+  en: "IO error: %{detail}"
+  zh-CN: "IO 错误: %{detail}"
+error.database:
+  en: "Database error: %{detail}"
+  zh-CN: "数据库错误: %{detail}"
+error.ipc:
+  en: "IPC error: %{detail}"
+  zh-CN: "IPC 错误: %{detail}"
+error.clipboard:
+  en: "Clipboard error: %{detail}"
+  zh-CN: "剪贴板错误: %{detail}"
+error.json:
+  en: "JSON error: %{detail}"
+  zh-CN: "JSON 错误: %{detail}"

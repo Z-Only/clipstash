@@ -1,14 +1,24 @@
+#[macro_use]
+extern crate rust_i18n;
+
+i18n!("locales", fallback = "en");
+
 mod client;
 mod display;
 
 use clap::{Parser, Subcommand};
 use clipstash_core::paths;
+use rust_i18n::t;
 use std::fs;
 use std::process;
 
 #[derive(Parser)]
 #[command(name = "clipstash", about = "Smart clipboard manager")]
 struct Cli {
+    /// Language override (e.g. en, zh-CN)
+    #[arg(long, global = true)]
+    lang: Option<String>,
+
     #[command(subcommand)]
     command: Commands,
 }
@@ -90,6 +100,9 @@ enum DaemonAction {
 fn main() {
     let cli = Cli::parse();
 
+    let locale = clipstash_core::locale::detect_locale(cli.lang.as_deref());
+    rust_i18n::set_locale(&locale);
+
     match cli.command {
         Commands::Daemon { action } => handle_daemon(action),
         Commands::List {
@@ -132,13 +145,13 @@ fn main() {
             send_and_display("delete", serde_json::json!({"id": id}));
         }
         Commands::Clear => {
-            eprint!("Clear all non-favorite entries? [y/N] ");
+            eprint!("{}", t!("prompt.clear_confirm"));
             let mut input = String::new();
             std::io::stdin().read_line(&mut input).ok();
             if input.trim().eq_ignore_ascii_case("y") {
                 send_and_display("clear", serde_json::json!({}));
             } else {
-                eprintln!("Cancelled.");
+                eprintln!("{}", t!("prompt.cancelled"));
             }
         }
         Commands::Stats => {
@@ -152,7 +165,7 @@ fn handle_daemon(action: DaemonAction) {
         DaemonAction::Start { foreground } => {
             // Check if already running
             if is_daemon_running() {
-                eprintln!("Daemon is already running.");
+                eprintln!("{}", t!("daemon.already_running"));
                 process::exit(1);
             }
             if foreground {
@@ -165,7 +178,7 @@ fn handle_daemon(action: DaemonAction) {
                 match status {
                     Ok(s) => process::exit(s.code().unwrap_or(1)),
                     Err(e) => {
-                        eprintln!("Failed to start daemon: {e}");
+                        eprintln!("{}", t!("daemon.failed_start", detail = e.to_string()));
                         process::exit(1);
                     }
                 }
@@ -178,14 +191,14 @@ fn handle_daemon(action: DaemonAction) {
                         for _ in 0..20 {
                             std::thread::sleep(std::time::Duration::from_millis(100));
                             if paths::socket_path().exists() {
-                                println!("Daemon started.");
+                                println!("{}", t!("daemon.started"));
                                 return;
                             }
                         }
-                        println!("Daemon started (socket may take a moment to be ready).");
+                        println!("{}", t!("daemon.started_slow"));
                     }
                     Err(e) => {
-                        eprintln!("Failed to start daemon: {e}");
+                        eprintln!("{}", t!("daemon.failed_start", detail = e.to_string()));
                         process::exit(1);
                     }
                 }
@@ -195,9 +208,10 @@ fn handle_daemon(action: DaemonAction) {
             match client::send_request("stop", serde_json::json!({})) {
                 Ok(resp) => {
                     if resp.ok {
-                        println!("Daemon stopped.");
+                        println!("{}", t!("daemon.stopped"));
                     } else {
-                        eprintln!("Error: {}", resp.error.unwrap_or_default());
+                        let detail = resp.error.unwrap_or_default();
+                        eprintln!("{}", t!("error.generic", detail = detail));
                     }
                 }
                 Err(e) => {
@@ -210,11 +224,11 @@ fn handle_daemon(action: DaemonAction) {
                             }
                             let _ = fs::remove_file(&pid_path);
                             let _ = fs::remove_file(paths::socket_path());
-                            println!("Daemon stopped (via signal).");
+                            println!("{}", t!("daemon.stopped_signal"));
                             return;
                         }
                     }
-                    eprintln!("Failed to stop daemon: {e}");
+                    eprintln!("{}", t!("daemon.failed_stop", detail = e.to_string()));
                     process::exit(1);
                 }
             }
@@ -223,17 +237,16 @@ fn handle_daemon(action: DaemonAction) {
             match client::send_request("status", serde_json::json!({})) {
                 Ok(resp) => {
                     if resp.ok {
-                        println!("Daemon is running (PID: {})",
-                            resp.data.as_ref()
-                                .and_then(|d| d.get("pid"))
-                                .and_then(|p| p.as_u64())
-                                .map(|p| p.to_string())
-                                .unwrap_or_else(|| "unknown".into())
-                        );
+                        let pid_str = resp.data.as_ref()
+                            .and_then(|d| d.get("pid"))
+                            .and_then(|p| p.as_u64())
+                            .map(|p| p.to_string())
+                            .unwrap_or_else(|| "unknown".into());
+                        println!("{}", t!("daemon.running", pid = pid_str));
                     }
                 }
                 Err(_) => {
-                    println!("Daemon is not running.");
+                    println!("{}", t!("daemon.not_running"));
                 }
             }
         }
@@ -252,13 +265,14 @@ fn send_and_display(action: &str, params: serde_json::Value) {
                     display::display_response(action, d);
                 }
             } else {
-                eprintln!("Error: {}", resp.error.unwrap_or_else(|| "Unknown error".into()));
+                let detail = resp.error.unwrap_or_else(|| t!("error.unknown").to_string());
+                eprintln!("{}", t!("error.generic", detail = detail));
                 process::exit(1);
             }
         }
         Err(e) => {
-            eprintln!("Failed to connect to daemon: {e}");
-            eprintln!("Is the daemon running? Try: clipstash daemon start");
+            eprintln!("{}", t!("error.connect_failed", detail = e.to_string()));
+            eprintln!("{}", t!("error.daemon_hint"));
             process::exit(1);
         }
     }

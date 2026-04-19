@@ -383,7 +383,7 @@ fn cli_list_help() {
 fn cli_daemon_status_not_running() {
     // When no daemon is running, status should report that
     let output = Command::new(env!("CARGO_BIN_EXE_clipstash"))
-        .args(["daemon", "status"])
+        .args(["--lang", "en", "daemon", "status"])
         .output()
         .expect("failed to execute CLI");
 

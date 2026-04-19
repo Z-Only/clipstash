@@ -1,4 +1,5 @@
 use colored::Colorize;
+use rust_i18n::t;
 
 pub fn display_response(action: &str, value: &serde_json::Value) {
     match action {
@@ -6,22 +7,22 @@ pub fn display_response(action: &str, value: &serde_json::Value) {
         "get" => display_clip_detail(value),
         "copy" => {
             let id = value.get("id").and_then(|v| v.as_i64()).unwrap_or(0);
-            println!("{} Copied clip #{id} to clipboard", "✓".green());
+            println!("{} {}", "✓".green(), t!("display.copied", id = id));
         }
-        "fav" => display_clip_brief(value, "Toggled favorite"),
-        "tag" => display_clip_brief(value, "Updated tags"),
+        "fav" => display_clip_brief(value, &t!("display.toggled_fav")),
+        "tag" => display_clip_brief(value, &t!("display.updated_tags")),
         "delete" => {
             let id = value.get("id").and_then(|v| v.as_i64()).unwrap_or(0);
-            println!("{} Deleted clip #{id}", "✓".green());
+            println!("{} {}", "✓".green(), t!("display.deleted", id = id));
         }
         "clear" => {
             let n = value.get("cleared").and_then(|v| v.as_i64()).unwrap_or(0);
-            println!("{} Cleared {n} entries", "✓".green());
+            println!("{} {}", "✓".green(), t!("display.cleared", n = n));
         }
         "stats" => display_stats(value),
         "status" => {
             let pid = value.get("pid").and_then(|v| v.as_u64()).unwrap_or(0);
-            println!("Daemon is running (PID: {pid})");
+            println!("{}", t!("display.daemon_running", pid = pid));
         }
         _ => {
             println!("{}", serde_json::to_string_pretty(value).unwrap_or_default());
@@ -33,24 +34,24 @@ fn display_clip_list(value: &serde_json::Value) {
     let clips = match value.as_array() {
         Some(arr) => arr,
         None => {
-            println!("No entries.");
+            println!("{}", t!("display.no_entries"));
             return;
         }
     };
 
     if clips.is_empty() {
-        println!("No entries found.");
+        println!("{}", t!("display.no_entries_found"));
         return;
     }
 
     // Header
     println!(
         "{:>5}  {:<6}  {:<3}  {:<19}  {}",
-        "ID".bold(),
-        "TYPE".bold(),
-        "FAV".bold(),
-        "CREATED".bold(),
-        "CONTENT".bold(),
+        t!("display.header.id").to_string().bold(),
+        t!("display.header.type").to_string().bold(),
+        t!("display.header.fav").to_string().bold(),
+        t!("display.header.created").to_string().bold(),
+        t!("display.header.content").to_string().bold(),
     );
     println!("{}", "-".repeat(80));
 
@@ -115,13 +116,15 @@ fn display_clip_detail(value: &serde_json::Value) {
         .unwrap_or("");
     let byte_size = value.get("byte_size").and_then(|v| v.as_i64()).unwrap_or(0);
 
-    println!("{}: #{id}", "ID".bold());
-    println!("{}: {ct}", "Type".bold());
-    println!("{}: {}", "Favorite".bold(), if fav { "Yes ★" } else { "No" });
-    println!("{}: {created}", "Created".bold());
-    println!("{}: {byte_size} bytes", "Size".bold());
+    let fav_display = if fav { t!("display.fav_yes") } else { t!("display.fav_no") };
+
+    println!("{}: #{id}", t!("display.label.id").to_string().bold());
+    println!("{}: {ct}", t!("display.label.type").to_string().bold());
+    println!("{}: {fav_display}", t!("display.label.favorite").to_string().bold());
+    println!("{}: {created}", t!("display.label.created").to_string().bold());
+    println!("{}: {}", t!("display.label.size").to_string().bold(), t!("display.bytes", n = byte_size));
     if !tags.is_empty() {
-        println!("{}: {tags}", "Tags".bold());
+        println!("{}: {tags}", t!("display.label.tags").to_string().bold());
     }
     println!("{}", "-".repeat(40));
     println!("{content}");
@@ -151,13 +154,13 @@ fn display_stats(value: &serde_json::Value) {
     let bytes = value.get("total_bytes").and_then(|v| v.as_i64()).unwrap_or(0);
     let by_type = value.get("by_type");
 
-    println!("{}", "ClipStash Statistics".bold());
+    println!("{}", t!("display.stats.title").to_string().bold());
     println!("{}", "=".repeat(30));
-    println!("Total entries:  {total}");
-    println!("Favorites:      {favs}");
-    println!("Total size:     {} KB", bytes / 1024);
+    println!("{}:  {total}", t!("display.stats.total"));
+    println!("{}:  {favs}", t!("display.stats.favorites"));
+    println!("{}:  {}", t!("display.stats.total_size"), t!("display.stats.kb", n = bytes / 1024));
     println!();
-    println!("{}", "By type:".bold());
+    println!("{}", t!("display.stats.by_type").to_string().bold());
     if let Some(bt) = by_type {
         for (k, v) in bt.as_object().into_iter().flatten() {
             let n = v.as_i64().unwrap_or(0);

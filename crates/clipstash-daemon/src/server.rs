@@ -1,4 +1,5 @@
 use clipstash_core::ipc::{Request, Response};
+use rust_i18n::t;
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixListener;
 use std::path::Path;
@@ -7,12 +8,12 @@ pub fn run_server(socket_path: &Path, db_path: &Path, log_path: &Path) {
     let listener = match UnixListener::bind(socket_path) {
         Ok(l) => l,
         Err(e) => {
-            super::log(log_path, &format!("Failed to bind socket: {e}"));
+            super::log(log_path, &t!("server.bind_failed", detail = e.to_string()));
             std::process::exit(1);
         }
     };
 
-    super::log(log_path, &format!("Listening on {}", socket_path.display()));
+    super::log(log_path, &t!("server.listening", path = socket_path.display().to_string()));
 
     for stream in listener.incoming() {
         match stream {
@@ -24,7 +25,7 @@ pub fn run_server(socket_path: &Path, db_path: &Path, log_path: &Path) {
                 });
             }
             Err(e) => {
-                super::log(log_path, &format!("Accept error: {e}"));
+                super::log(log_path, &t!("server.accept_error", detail = e.to_string()));
             }
         }
     }
@@ -51,13 +52,13 @@ fn handle_connection(
         let request: Request = match serde_json::from_str(&line) {
             Ok(r) => r,
             Err(e) => {
-                let resp = Response::error(format!("Invalid request: {e}"));
+                let resp = Response::error(t!("server.invalid_request", detail = e.to_string()));
                 let _ = send_response(&mut writer, &resp);
                 continue;
             }
         };
 
-        super::log(log_path, &format!("Request: {}", request.action));
+        super::log(log_path, &t!("server.request_log", action = &request.action));
         let response = super::handler::handle_request(&request.action, &request.params, db_path);
         if send_response(&mut writer, &response).is_err() {
             break;

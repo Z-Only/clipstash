@@ -1,0 +1,131 @@
+_version: 2
+
+daemon.already_running:
+  en: "Daemon is already running."
+  zh-CN: "守护进程已在运行。"
+daemon.started:
+  en: "Daemon started."
+  zh-CN: "守护进程已启动。"
+daemon.started_slow:
+  en: "Daemon started (socket may take a moment to be ready)."
+  zh-CN: "守护进程已启动（socket 可能需要一点时间就绪）。"
+daemon.failed_start:
+  en: "Failed to start daemon: %{detail}"
+  zh-CN: "启动守护进程失败: %{detail}"
+daemon.stopped:
+  en: "Daemon stopped."
+  zh-CN: "守护进程已停止。"
+daemon.stopped_signal:
+  en: "Daemon stopped (via signal)."
+  zh-CN: "守护进程已停止（通过信号）。"
+daemon.failed_stop:
+  en: "Failed to stop daemon: %{detail}"
+  zh-CN: "停止守护进程失败: %{detail}"
+daemon.running:
+  en: "Daemon is running (PID: %{pid})"
+  zh-CN: "守护进程运行中（PID: %{pid}）"
+daemon.not_running:
+  en: "Daemon is not running."
+  zh-CN: "守护进程未运行。"
+prompt.clear_confirm:
+  en: "Clear all non-favorite entries? [y/N] "
+  zh-CN: "清除所有非收藏条目？[y/N] "
+prompt.cancelled:
+  en: "Cancelled."
+  zh-CN: "已取消。"
+error.generic:
+  en: "Error: %{detail}"
+  zh-CN: "错误: %{detail}"
+error.unknown:
+  en: "Unknown error"
+  zh-CN: "未知错误"
+error.connect_failed:
+  en: "Failed to connect to daemon: %{detail}"
+  zh-CN: "连接守护进程失败: %{detail}"
+error.daemon_hint:
+  en: "Is the daemon running? Try: clipstash daemon start"
+  zh-CN: "守护进程是否在运行？请尝试: clipstash daemon start"
+display.copied:
+  en: "Copied clip #%{id} to clipboard"
+  zh-CN: "已复制 #%{id} 到剪贴板"
+display.toggled_fav:
+  en: "Toggled favorite"
+  zh-CN: "已切换收藏状态"
+display.updated_tags:
+  en: "Updated tags"
+  zh-CN: "已更新标签"
+display.deleted:
+  en: "Deleted clip #%{id}"
+  zh-CN: "已删除 #%{id}"
+display.cleared:
+  en: "Cleared %{n} entries"
+  zh-CN: "已清除 %{n} 条记录"
+display.no_entries:
+  en: "No entries."
+  zh-CN: "暂无记录。"
+display.no_entries_found:
+  en: "No entries found."
+  zh-CN: "未找到记录。"
+display.header.id:
+  en: "ID"
+  zh-CN: "ID"
+display.header.type:
+  en: "TYPE"
+  zh-CN: "类型"
+display.header.fav:
+  en: "FAV"
+  zh-CN: "收藏"
+display.header.created:
+  en: "CREATED"
+  zh-CN: "创建时间"
+display.header.content:
+  en: "CONTENT"
+  zh-CN: "内容"
+display.label.id:
+  en: "ID"
+  zh-CN: "ID"
+display.label.type:
+  en: "Type"
+  zh-CN: "类型"
+display.label.favorite:
+  en: "Favorite"
+  zh-CN: "收藏"
+display.label.created:
+  en: "Created"
+  zh-CN: "创建时间"
+display.label.size:
+  en: "Size"
+  zh-CN: "大小"
+display.label.tags:
+  en: "Tags"
+  zh-CN: "标签"
+display.fav_yes:
+  en: "Yes ★"
+  zh-CN: "是 ★"
+display.fav_no:
+  en: "No"
+  zh-CN: "否"
+display.bytes:
+  en: "%{n} bytes"
+  zh-CN: "%{n} 字节"
+display.stats.title:
+  en: "ClipStash Statistics"
+  zh-CN: "ClipStash 统计信息"
+display.stats.total:
+  en: "Total entries"
+  zh-CN: "总条目数"
+display.stats.favorites:
+  en: "Favorites"
+  zh-CN: "收藏数"
+display.stats.total_size:
+  en: "Total size"
+  zh-CN: "总大小"
+display.stats.by_type:
+  en: "By type:"
+  zh-CN: "按类型:"
+display.stats.kb:
+  en: "%{n} KB"
+  zh-CN: "%{n} KB"
+display.daemon_running:
+  en: "Daemon is running (PID: %{pid})"
+  zh-CN: "守护进程运行中（PID: %{pid}）"

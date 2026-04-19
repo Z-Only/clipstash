@@ -1,0 +1,62 @@
+_version: 2
+
+main.started:
+  en: "clipstash-daemon started"
+  zh-CN: "clipstash-daemon 已启动"
+main.cleaned:
+  en: "Cleaned up %{n} expired clips"
+  zh-CN: "已清理 %{n} 条过期记录"
+main.scheduled_cleanup:
+  en: "Scheduled cleanup: removed %{n} clips"
+  zh-CN: "定期清理: 已移除 %{n} 条记录"
+main.cleanup_error:
+  en: "Cleanup error: %{detail}"
+  zh-CN: "清理错误: %{detail}"
+main.cleanup_db_error:
+  en: "Cleanup DB open error: %{detail}"
+  zh-CN: "清理时打开数据库失败: %{detail}"
+main.failed_daemonize:
+  en: "Failed to daemonize: %{detail}"
+  zh-CN: "守护进程化失败: %{detail}"
+server.bind_failed:
+  en: "Failed to bind socket: %{detail}"
+  zh-CN: "绑定 socket 失败: %{detail}"
+server.listening:
+  en: "Listening on %{path}"
+  zh-CN: "正在监听 %{path}"
+server.accept_error:
+  en: "Accept error: %{detail}"
+  zh-CN: "接受连接错误: %{detail}"
+server.invalid_request:
+  en: "Invalid request: %{detail}"
+  zh-CN: "无效请求: %{detail}"
+server.request_log:
+  en: "Request: %{action}"
+  zh-CN: "请求: %{action}"
+handler.db_error:
+  en: "Database error: %{detail}"
+  zh-CN: "数据库错误: %{detail}"
+handler.unknown_action:
+  en: "Unknown action: %{action}"
+  zh-CN: "未知操作: %{action}"
+handler.missing_query:
+  en: "Missing 'query' parameter"
+  zh-CN: "缺少 'query' 参数"
+handler.missing_id:
+  en: "Missing 'id' parameter"
+  zh-CN: "缺少 'id' 参数"
+handler.missing_tags:
+  en: "Missing 'tags' parameter"
+  zh-CN: "缺少 'tags' 参数"
+handler.clipboard_error:
+  en: "Clipboard error: %{detail}"
+  zh-CN: "剪贴板错误: %{detail}"
+clipboard.init_failed:
+  en: "Failed to init clipboard: %{detail}"
+  zh-CN: "初始化剪贴板失败: %{detail}"
+clipboard.insert_failed:
+  en: "Failed to insert clip: %{detail}"
+  zh-CN: "插入剪贴板记录失败: %{detail}"
+clipboard.db_error:
+  en: "DB open error in clipboard monitor: %{detail}"
+  zh-CN: "剪贴板监控中打开数据库失败: %{detail}"

@@ -11,6 +11,7 @@ chrono = "0.4"
 daemonize = "0.5"
 libc = "0.2"
 rusqlite = { version = "0.31", features = ["bundled"] }
+rust-i18n = "3"
 
 [dev-dependencies]
 tempfile = "3"

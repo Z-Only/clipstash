@@ -1,3 +1,4 @@
+use rust_i18n::t;
 use std::io;
 
 #[derive(Debug)]
@@ -12,11 +13,11 @@ pub enum ClipstashError {
 impl std::fmt::Display for ClipstashError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Io(e) => write!(f, "IO error: {e}"),
-            Self::Database(e) => write!(f, "Database error: {e}"),
-            Self::Ipc(msg) => write!(f, "IPC error: {msg}"),
-            Self::Clipboard(msg) => write!(f, "Clipboard error: {msg}"),
-            Self::SerdeJson(e) => write!(f, "JSON error: {e}"),
+            Self::Io(e) => write!(f, "{}", t!("error.io", detail = &e.to_string())),
+            Self::Database(e) => write!(f, "{}", t!("error.database", detail = &e.to_string())),
+            Self::Ipc(msg) => write!(f, "{}", t!("error.ipc", detail = msg)),
+            Self::Clipboard(msg) => write!(f, "{}", t!("error.clipboard", detail = msg)),
+            Self::SerdeJson(e) => write!(f, "{}", t!("error.json", detail = &e.to_string())),
         }
     }
 }

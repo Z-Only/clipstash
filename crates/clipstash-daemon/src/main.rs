@@ -1,8 +1,14 @@
+#[macro_use]
+extern crate rust_i18n;
+
+i18n!("locales", fallback = "en");
+
 mod clipboard;
 mod handler;
 mod server;
 
 use clipstash_core::paths;
+use rust_i18n::t;
 use std::fs;
 use std::io::Write;
 use std::process;
@@ -10,6 +16,9 @@ use std::process;
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let foreground = args.iter().any(|a| a == "--foreground");
+
+    let locale = clipstash_core::locale::detect_locale(None);
+    rust_i18n::set_locale(&locale);
 
     // Ensure data dir exists
     let _ = paths::data_dir();
@@ -40,7 +49,7 @@ fn main() {
         }
     }
 
-    log(&log_path, "clipstash-daemon started");
+    log(&log_path, &t!("main.started"));
 
     // Remove stale socket
     let socket_path = paths::socket_path();
@@ -53,7 +62,7 @@ fn main() {
 
     // Run initial cleanup
     match clipstash_core::db::cleanup_expired(&conn) {
-        Ok(n) if n > 0 => log(&log_path, &format!("Cleaned up {n} expired clips")),
+        Ok(n) if n > 0 => log(&log_path, &t!("main.cleaned", n = n)),
         _ => {}
     }
     drop(conn);
@@ -86,7 +95,7 @@ fn daemonize() {
     match daemon.start() {
         Ok(_) => {}
         Err(e) => {
-            eprintln!("Failed to daemonize: {e}");
+            eprintln!("{}", t!("main.failed_daemonize", detail = e.to_string()));
             process::exit(1);
         }
     }
@@ -97,11 +106,11 @@ fn cleanup_scheduler(db_path: &std::path::Path, log_path: &std::path::Path) {
         std::thread::sleep(std::time::Duration::from_secs(3600));
         match rusqlite::Connection::open(db_path) {
             Ok(conn) => match clipstash_core::db::cleanup_expired(&conn) {
-                Ok(n) if n > 0 => log(log_path, &format!("Scheduled cleanup: removed {n} clips")),
+                Ok(n) if n > 0 => log(log_path, &t!("main.scheduled_cleanup", n = n)),
                 Ok(_) => {}
-                Err(e) => log(log_path, &format!("Cleanup error: {e}")),
+                Err(e) => log(log_path, &t!("main.cleanup_error", detail = e.to_string())),
             },
-            Err(e) => log(log_path, &format!("Cleanup DB open error: {e}")),
+            Err(e) => log(log_path, &t!("main.cleanup_db_error", detail = e.to_string())),
         }
     }
 }

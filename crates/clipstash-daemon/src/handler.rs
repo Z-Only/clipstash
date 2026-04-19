@@ -1,5 +1,6 @@
 use clipstash_core::db;
 use clipstash_core::ipc::Response;
+use rust_i18n::t;
 use rusqlite::Connection;
 use std::path::Path;
 
@@ -11,7 +12,7 @@ pub fn handle_request(
 ) -> Response {
     let conn = match Connection::open(db_path) {
         Ok(c) => c,
-        Err(e) => return Response::error(format!("Database error: {e}")),
+        Err(e) => return Response::error(t!("handler.db_error", detail = e.to_string())),
     };
     dispatch(&conn, action, params)
 }
@@ -35,7 +36,7 @@ pub fn dispatch(
         "stats" => handle_stats(conn),
         "status" => handle_status(),
         "stop" => handle_stop(),
-        _ => Response::error(format!("Unknown action: {action}")),
+        _ => Response::error(t!("handler.unknown_action", action = action)),
     }
 }
 
@@ -53,7 +54,7 @@ fn handle_list(conn: &Connection, params: &serde_json::Value) -> Response {
 fn handle_search(conn: &Connection, params: &serde_json::Value) -> Response {
     let query = match params.get("query").and_then(|v| v.as_str()) {
         Some(q) => q,
-        None => return Response::error("Missing 'query' parameter"),
+        None => return Response::error(t!("handler.missing_query")),
     };
     let content_type = params.get("type").and_then(|v| v.as_str());
 
@@ -66,7 +67,7 @@ fn handle_search(conn: &Connection, params: &serde_json::Value) -> Response {
 fn handle_get(conn: &Connection, params: &serde_json::Value) -> Response {
     let id = match params.get("id").and_then(|v| v.as_i64()) {
         Some(id) => id,
-        None => return Response::error("Missing 'id' parameter"),
+        None => return Response::error(t!("handler.missing_id")),
     };
     match db::get_clip(conn, id) {
         Ok(clip) => Response::success(serde_json::to_value(clip).unwrap()),
@@ -77,7 +78,7 @@ fn handle_get(conn: &Connection, params: &serde_json::Value) -> Response {
 fn handle_copy(conn: &Connection, params: &serde_json::Value) -> Response {
     let id = match params.get("id").and_then(|v| v.as_i64()) {
         Some(id) => id,
-        None => return Response::error("Missing 'id' parameter"),
+        None => return Response::error(t!("handler.missing_id")),
     };
     let clip = match db::get_clip(conn, id) {
         Ok(c) => c,
@@ -85,14 +86,14 @@ fn handle_copy(conn: &Connection, params: &serde_json::Value) -> Response {
     };
     match arboard::Clipboard::new().and_then(|mut cb| cb.set_text(&clip.content)) {
         Ok(_) => Response::success(serde_json::json!({"copied": true, "id": id})),
-        Err(e) => Response::error(format!("Clipboard error: {e}")),
+        Err(e) => Response::error(t!("handler.clipboard_error", detail = e.to_string())),
     }
 }
 
 fn handle_fav(conn: &Connection, params: &serde_json::Value) -> Response {
     let id = match params.get("id").and_then(|v| v.as_i64()) {
         Some(id) => id,
-        None => return Response::error("Missing 'id' parameter"),
+        None => return Response::error(t!("handler.missing_id")),
     };
     match db::toggle_favorite(conn, id) {
         Ok(clip) => Response::success(serde_json::to_value(clip).unwrap()),
@@ -103,11 +104,11 @@ fn handle_fav(conn: &Connection, params: &serde_json::Value) -> Response {
 fn handle_tag(conn: &Connection, params: &serde_json::Value) -> Response {
     let id = match params.get("id").and_then(|v| v.as_i64()) {
         Some(id) => id,
-        None => return Response::error("Missing 'id' parameter"),
+        None => return Response::error(t!("handler.missing_id")),
     };
     let tags = match params.get("tags").and_then(|v| v.as_str()) {
         Some(t) => t,
-        None => return Response::error("Missing 'tags' parameter"),
+        None => return Response::error(t!("handler.missing_tags")),
     };
     match db::set_tags(conn, id, tags) {
         Ok(clip) => Response::success(serde_json::to_value(clip).unwrap()),
@@ -118,7 +119,7 @@ fn handle_tag(conn: &Connection, params: &serde_json::Value) -> Response {
 fn handle_delete(conn: &Connection, params: &serde_json::Value) -> Response {
     let id = match params.get("id").and_then(|v| v.as_i64()) {
         Some(id) => id,
-        None => return Response::error("Missing 'id' parameter"),
+        None => return Response::error(t!("handler.missing_id")),
     };
     match db::delete_clip(conn, id) {
         Ok(_) => Response::success(serde_json::json!({"deleted": true, "id": id})),
