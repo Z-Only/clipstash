@@ -1,0 +1,7 @@
+[workspace]
+members = [
+    "crates/clipstash-core",
+    "crates/clipstash-daemon",
+    "crates/clipstash-cli",
+]
+resolver = "2"
